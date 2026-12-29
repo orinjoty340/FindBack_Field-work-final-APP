@@ -55,3 +55,4 @@ web-build/
 google-services.json
 *-firebase-adminsdk-*.json
 service-account*.json
+google-services.json

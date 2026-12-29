@@ -51,6 +51,7 @@ type Report = {
   date: string;
   imageUrl?: string;
   createdAt?: string;
+  status?: 'Active' | 'Resolved';
 };
 
 const categories = CATEGORIES;
@@ -127,7 +128,13 @@ function QuickAction({
   );
 }
 
-function ReportCard({ report }: { report: Report }) {
+function ReportCard({
+  report,
+  onClaim,
+}: {
+  report: Report;
+  onClaim: (report: Report) => void;
+}) {
   return (
     <View className="border-border bg-card rounded-2xl border p-3 shadow-sm shadow-primary/10">
       {report.imageUrl ? (
@@ -166,6 +173,19 @@ function ReportCard({ report }: { report: Report }) {
           {report.description}
         </Text>
       ) : null}
+
+      {report.status !== 'Resolved' ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-4 self-start"
+          onPress={() => onClaim(report)}
+        >
+          <Text>
+            {report.type === 'Found' ? 'Claim This Item' : 'I Found This Item'}
+          </Text>
+        </Button>
+      ) : null}
     </View>
   );
 }
@@ -186,7 +206,6 @@ export default function HomeScreen() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // Check login session
   const checkSession = useCallback(async () => {
     try {
       const [token, user] = await AsyncStorage.multiGet([
@@ -203,7 +222,6 @@ export default function HomeScreen() {
     }
   }, []);
 
-  // Logout
   const handleLogout = () => {
     confirmAction(
       'Logout',
@@ -225,7 +243,7 @@ export default function HomeScreen() {
     );
   };
 
-  // Load reports from backend
+  // Load reports safely from backend
   const loadReports = useCallback(async (manualRefresh = false) => {
     if (manualRefresh) {
       setRefreshing(true);
@@ -237,15 +255,27 @@ export default function HomeScreen() {
 
     try {
       const response = await fetch(`${API_URL}/api/reports`);
-      const data = await response.json();
+      const responseText = await response.text();
 
-      if (!response.ok || data.success === false) {
-        throw new Error(data.message || 'Could not load reports.');
+      let data: any;
+
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          `Server returned non-JSON response (${response.status}): ${responseText.slice(0, 200)}`
+        );
+      }
+
+      if (!response.ok || data?.success === false) {
+        throw new Error(
+          data?.message || `Server error: ${response.status}`
+        );
       }
 
       const list = Array.isArray(data)
         ? data
-        : Array.isArray(data.reports)
+        : Array.isArray(data?.reports)
           ? data.reports
           : [];
 
@@ -263,6 +293,7 @@ export default function HomeScreen() {
             : 'Date not provided',
         imageUrl: String(item.imageUrl || ''),
         createdAt: item.createdAt,
+        status: item.status === 'Resolved' ? 'Resolved' : 'Active',
       }));
 
       normalized.sort((a, b) => {
@@ -273,6 +304,8 @@ export default function HomeScreen() {
 
       setReports(normalized);
     } catch (err) {
+      console.log('Load reports error:', err);
+
       setError(
         err instanceof Error
           ? err.message
@@ -284,7 +317,6 @@ export default function HomeScreen() {
     }
   }, []);
 
-  // Refresh session and reports whenever Home screen is focused
   useFocusEffect(
     useCallback(() => {
       checkSession();
@@ -292,7 +324,6 @@ export default function HomeScreen() {
     }, [checkSession, loadReports])
   );
 
-  // Search and category filters
   const filteredReports = reports.filter((report) => {
     const query = search.trim().toLowerCase();
 
@@ -316,6 +347,23 @@ export default function HomeScreen() {
     selectedType !== 'All' ||
     selectedCategory !== 'All';
 
+  const openClaim = (report: Report) => {
+    if (!isLoggedIn) {
+      notify('Login required', 'Please login before submitting a request.');
+      router.push('/login');
+      return;
+    }
+
+    router.push({
+      pathname: '/claim',
+      params: {
+        reportId: report.id,
+        reportType: report.type,
+        itemName: report.itemName,
+      },
+    });
+  };
+
   return (
     <ScrollView
       className="bg-background flex-1"
@@ -330,7 +378,6 @@ export default function HomeScreen() {
         className="w-full max-w-[760px] gap-6 px-5"
         style={{ paddingTop: insets.top + 16 }}
       >
-
         {/* Header */}
         <View className="gap-4">
           <View className="flex-row items-center justify-between">
@@ -341,7 +388,10 @@ export default function HomeScreen() {
                 <Text className="text-xl font-bold tracking-tight">
                   FindBack
                 </Text>
-                <Text className="text-muted-foreground text-xs" numberOfLines={1}>
+                <Text
+                  className="text-muted-foreground text-xs"
+                  numberOfLines={1}
+                >
                   Find it. Return it. Reconnect.
                 </Text>
               </View>
@@ -444,6 +494,19 @@ export default function HomeScreen() {
             onPress={() => router.push('/users')}
           />
         </View>
+
+        <QuickAction
+          icon={ClipboardList}
+          title="My Claims"
+          subtitle="Track submitted and received requests"
+          onPress={() => {
+            if (!isLoggedIn) {
+              router.push('/login');
+              return;
+            }
+            router.push('/claims');
+          }}
+        />
 
         {/* Search and filters */}
         <View className="border-border bg-card rounded-2xl border p-4 shadow-sm shadow-primary/10">
@@ -586,7 +649,7 @@ export default function HomeScreen() {
                   key={report.id}
                   className="w-full md:w-[48.8%]"
                 >
-                  <ReportCard report={report} />
+                  <ReportCard report={report} onClaim={openClaim} />
                 </View>
               ))}
             </View>

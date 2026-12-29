@@ -51,6 +51,8 @@ export default function RootLayout() {
         <Stack.Screen name="signup" />
         <Stack.Screen name="report" />
         <Stack.Screen name="reports" />
+        <Stack.Screen name="claim" />
+        <Stack.Screen name="claims" />
         <Stack.Screen name="users" />
       </Stack>
       <PortalHost />

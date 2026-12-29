@@ -48,6 +48,12 @@ const reportSchema = new mongoose.Schema(
       default: '',
     },
 
+    // Prevents multiple claims from being accepted for the same active report.
+    claimInProgress: {
+      type: Boolean,
+      default: false,
+    },
+
     status: {
       type: String,
       enum: ['Active', 'Resolved'],

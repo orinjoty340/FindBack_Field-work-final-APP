@@ -254,7 +254,7 @@ export default function NotificationBell({ isLoggedIn }: Props) {
           if (AppState.currentState === 'active') {
             refreshNotifications();
           }
-        }, 5000);
+        }, 30000);
 
         console.log('Notification monitoring started');
       } catch (err) {
@@ -311,8 +311,8 @@ export default function NotificationBell({ isLoggedIn }: Props) {
     const id = activePopup._id;
 
     if (soundPlayedIdsRef.current.has(id)) return;
-    soundPlayedIdsRef.current.add(id);
 
+    soundPlayedIdsRef.current.add(id);
     playNotificationSound();
   }, [activePopup?._id, playNotificationSound]);
 

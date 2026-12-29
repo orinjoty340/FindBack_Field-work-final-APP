@@ -71,3 +71,22 @@ The easiest way to deploy your app is with [Expo Application Services (EAS)](htt
 ---
 
 If you enjoy using React Native Reusables, please consider giving it a ⭐ on [GitHub](https://github.com/founded-labs/react-native-reusables). Your support means a lot!
+
+
+## Running FindBack with the Claim System
+
+### Frontend
+1. Open this folder (the folder containing `package.json`) in VS Code.
+2. Run `npm install`.
+3. Run `npx expo start -c`.
+4. Press `w` for web, or scan the QR code using a compatible Expo Go app.
+
+The app uses `EXPO_PUBLIC_API_URL` when set; otherwise it uses the existing hosted API URL.
+
+### Backend
+1. Open a second VS Code terminal and run `cd backend`.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env` and fill in your MongoDB URI and a JWT secret (at least 64 characters), plus any existing Cloudinary settings needed for image uploads.
+4. Run `npm start`.
+
+The Claim API is mounted at `/api/claims`. Deploy the updated backend before using the new claim screens against the hosted API.
