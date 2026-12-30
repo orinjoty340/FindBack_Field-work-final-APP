@@ -54,6 +54,8 @@ export default function RootLayout() {
         <Stack.Screen name="claim" />
         <Stack.Screen name="claims" />
         <Stack.Screen name="users" />
+        <Stack.Screen name="messages" />
+        <Stack.Screen name="chat" />
       </Stack>
       <PortalHost />
     </ThemeProvider>

@@ -14,6 +14,7 @@ const Notification = require('./models/Notification');
 
 const notificationRoutes = require('./routes/notificationRoutes');
 const claimRoutes = require('./routes/claimRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 const { protect } = require('./middleware/authMiddleware');
 const upload = require('./middleware/upload');
 const uploadToCloudinary = require('./utils/cloudinaryUpload');
@@ -833,6 +834,7 @@ app.delete('/api/reports/:id', protect, async (req, res) => {
 // All notification endpoints are protected inside notificationRoutes
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/claims', claimRoutes);
+app.use('/api/messages', messageRoutes);
 
 // ==============================
 // UPLOAD / GENERAL ERROR HANDLER

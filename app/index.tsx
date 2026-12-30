@@ -52,6 +52,7 @@ type Report = {
   imageUrl?: string;
   createdAt?: string;
   status?: 'Active' | 'Resolved';
+  ownerId?: string;
 };
 
 const categories = CATEGORIES;
@@ -131,9 +132,11 @@ function QuickAction({
 function ReportCard({
   report,
   onClaim,
+  onMessage,
 }: {
   report: Report;
   onClaim: (report: Report) => void;
+  onMessage: (report: Report) => void;
 }) {
   return (
     <View className="border-border bg-card rounded-2xl border p-3 shadow-sm shadow-primary/10">
@@ -175,16 +178,19 @@ function ReportCard({
       ) : null}
 
       {report.status !== 'Resolved' ? (
+        <View className="mt-4 flex-row flex-wrap gap-2">
         <Button
           variant="outline"
           size="sm"
-          className="mt-4 self-start"
+          className="self-start"
           onPress={() => onClaim(report)}
         >
           <Text>
             {report.type === 'Found' ? 'Claim This Item' : 'I Found This Item'}
           </Text>
         </Button>
+        <Button variant="outline" size="sm" className="self-start" onPress={() => onMessage(report)}><Text>Message Owner</Text></Button>
+        </View>
       ) : null}
     </View>
   );
@@ -294,6 +300,7 @@ export default function HomeScreen() {
         imageUrl: String(item.imageUrl || ''),
         createdAt: item.createdAt,
         status: item.status === 'Resolved' ? 'Resolved' : 'Active',
+        ownerId: String(item.user?._id || item.user?.id || item.user || ''),
       }));
 
       normalized.sort((a, b) => {
@@ -346,6 +353,12 @@ export default function HomeScreen() {
     search !== '' ||
     selectedType !== 'All' ||
     selectedCategory !== 'All';
+
+  const openMessage = (report: Report) => {
+    if (!isLoggedIn) { notify('Login required', 'Please login before messaging the report owner.'); router.push('/login'); return; }
+    if (!report.ownerId) { notify('Unavailable', 'Report owner information is not available.'); return; }
+    router.push({ pathname:'/chat', params:{ reportId:report.id, title:report.itemName } });
+  };
 
   const openClaim = (report: Report) => {
     if (!isLoggedIn) {
@@ -508,6 +521,13 @@ export default function HomeScreen() {
           }}
         />
 
+        <QuickAction
+          icon={ClipboardList}
+          title="Messages"
+          subtitle="Chat with report owners"
+          onPress={() => { if (!isLoggedIn) { router.push('/login'); return; } router.push('/messages'); }}
+        />
+
         {/* Search and filters */}
         <View className="border-border bg-card rounded-2xl border p-4 shadow-sm shadow-primary/10">
           <View className="mb-3 flex-row items-center gap-2">
@@ -649,7 +669,7 @@ export default function HomeScreen() {
                   key={report.id}
                   className="w-full md:w-[48.8%]"
                 >
-                  <ReportCard report={report} onClaim={openClaim} />
+                  <ReportCard report={report} onClaim={openClaim} onMessage={openMessage} />
                 </View>
               ))}
             </View>

@@ -90,3 +90,4 @@ The app uses `EXPO_PUBLIC_API_URL` when set; otherwise it uses the existing host
 4. Run `npm start`.
 
 The Claim API is mounted at `/api/claims`. Deploy the updated backend before using the new claim screens against the hosted API.
+\n\n## Messaging feature\nMessaging is included in this version. Deploy the updated backend (including backend/models/Conversation.js and backend/routes/messageRoutes.js) to enable /api/messages. The mobile app uses the existing API URL setting.\n
